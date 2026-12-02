@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>★ 2026 1학년 2학기 시간표</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f3f4f6;
+            color: #111827;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* 스프레드시트 원본 테마 색상 정의 */
+        .c1-header { background-color: #fce4d6; color: #111827; } /* 1반 연한 주황/살구 */
+        .c2-header { background-color: #fff2cc; color: #111827; } /* 2반 연한 노랑 */
+        .c3-header { background-color: #e2efda; color: #111827; } /* 3반 연한 연두 */
+
+        .c1-cell { background-color: #fdf2eb; }
+        .c2-cell { background-color: #fff9e6; }
+        .c3-cell { background-color: #eff6ea; }
+
+        .date-header { background-color: #f4ecf7; } /* 날짜 연보라 배경 */
+        .period-col { background-color: #d9e1f2; } /* 교시 연파랑 배경 */
+        .empty-slot { background-color: #808080; } /* 수업 없는 시간 짙은 회색 */
+
+        /* 과목 및 전담별 텍스트 색상 (원본 시트 색상 매칭) */
+        .subj-sports { color: #38761d; font-weight: 800; } /* 스포츠 - 초록 */
+        .subj-dance { color: #3d85c6; font-weight: 800; } /* 무용 - 하늘/청록 */
+        .subj-ai { color: #1155cc; font-weight: 800; } /* 공간AI - 파랑 */
+        .subj-lib { color: #e69138; font-weight: 800; } /* 도서관 - 주황 */
+        .subj-event { color: #00acc1; font-weight: 900; } /* 찾학컨 등 특별행사 - 밝은 청록 */
+        .subj-music { color: #7e22ce; font-weight: 800; } /* 실로폰/리허설 - 보라 */
+        .subj-swim { color: #3730a3; font-weight: 800; } /* 수영 - 남색 */
+        .subj-blue-text { color: #0000ff; font-weight: 800; } /* 파랑 강조 텍스트 */
+        .subj-green-text { color: #38761d; font-weight: 800; } /* 초록 강조 텍스트 */
+        .subj-pink-bg { background-color: #ead1dc !important; } /* 특별실/더공감 연분홍 강조 셀 */
+
+        /* 주간 뷰 가로 스크롤바 커스텀 */
+        .week-scroll-container {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scroll-behavior: smooth;
+        }
+        .week-scroll-container::-webkit-scrollbar {
+            height: 8px;
+        }
+        .week-scroll-container::-webkit-scrollbar-track {
+            background: #e5e7eb;
+            border-radius: 4px;
+        }
+        .week-scroll-container::-webkit-scrollbar-thumb {
+            background: #9ca3af;
+            border-radius: 4px;
+        }
+
+        /* 표 테두리 (스프레드시트 굵은 구분선 재현) */
+        .sheet-table {
+            border-collapse: collapse;
+        }
+        .sheet-table th, .sheet-table td {
+            border: 1px solid #8c8c8c;
+        }
+        .day-divider-left {
+            border-left: 2.5px solid #000000 !important;
+        }
+        .header-divider-bottom {
+            border-bottom: 2.5px solid #000000 !important;
+        }
+
+        /* 반 필터 버튼 전환 애니메이션 */
+        .class-toggle-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* 갤럭시 S25 울트라 세로 화면용 주간 카드 스냅 스크롤 */
+        .mobile-week-snap {
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            gap: 12px;
+            padding-bottom: 8px;
+        }
+        .mobile-week-snap::-webkit-scrollbar {
+            display: none;
+        }
+        .mobile-day-card {
+            flex: 0 0 92%;
+            scroll-snap-align: center;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col max-w-4xl mx-auto bg-white shadow-xl">
+
+    <!-- 상단 헤더 & 컨트롤 바 -->
+    <header class="sticky top-0 z-30 bg-white border-b border-gray-200 px-3 py-3 sm:px-5">
+        <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+                <span class="text-amber-500 text-xl">★</span>
+                <div>
+                    <h1 class="text-base sm:text-lg font-black text-gray-900 leading-tight">2026 1학년 2학기 시간표</h1>
+                    <p id="current-date-subtitle" class="text-xs text-gray-500 font-medium">오늘 기준: 2026. 12. 02. (수)</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <button onclick="goToToday()" class="px-2.5 py-1.5 text-xs font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg border border-indigo-200 transition">
+                    오늘로
+                </button>
+                <button onclick="openImportModal()" class="px-2.5 py-1.5 text-xs font-bold bg-gray-800 text-white hover:bg-gray-700 rounded-lg shadow-sm transition flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                    <span>시트 붙여넣기</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 반 선택 토글 버튼 & 메인 탭 네비게이션 -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <!-- 반 토글 그룹 -->
+            <div class="flex items-center gap-1.5 bg-gray-100 p-1 rounded-xl">
+                <span class="text-[11px] font-bold text-gray-500 px-1.5">반 표시</span>
+                <button id="btn-class-1" onclick="toggleClass(1)" class="class-toggle-btn px-3 py-1.5 rounded-lg text-xs font-black border-2 border-orange-300 c1-header shadow-sm flex items-center gap-1">
+                    <span class="w-2 h-2 rounded-full bg-orange-500 inline-block"></span> 1반
+                </button>
+                <button id="btn-class-2" onclick="toggleClass(2)" class="class-toggle-btn px-3 py-1.5 rounded-lg text-xs font-black border-2 border-yellow-400 c2-header shadow-sm flex items-center gap-1">
+                    <span class="w-2 h-2 rounded-full bg-yellow-500 inline-block"></span> 2반
+                </button>
+                <button id="btn-class-3" onclick="toggleClass(3)" class="class-toggle-btn px-3 py-1.5 rounded-lg text-xs font-black border-2 border-green-400 c3-header shadow-sm flex items-center gap-1">
+                    <span class="w-2 h-2 rounded-full bg-green-600 inline-block"></span> 3반
+                </button>
+            </div>
+
+            <!-- 3단 뷰 탭 (일 / 주간 / 월간) -->
+            <nav class="flex bg-gray-100 p-1 rounded-xl flex-1 sm:flex-initial justify-around">
+                <button id="tab-day" onclick="switchTab('day')" class="flex-1 sm:w-20 py-1.5 px-3 rounded-lg text-xs font-black bg-white text-gray-900 shadow-sm transition">
+                    일 (오늘)
+                </button>
+                <button id="tab-week" onclick="switchTab('week')" class="flex-1 sm:w-20 py-1.5 px-3 rounded-lg text-xs font-bold text-gray-500 hover:text-gray-800 transition">
+                    주간
+                </button>
+                <button id="tab-month" onclick="switchTab('month')" class="flex-1 sm:w-20 py-1.5 px-3 rounded-lg text-xs font-bold text-gray-500 hover:text-gray-800 transition">
+                    월간
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 메인 콘텐츠 영역 -->
+    <main class="flex-1 p-3 sm:p-5 overflow-x-hidden">
+        <!-- 알림 Toast 메시지 -->
+        <div id="toast-msg" class="hidden fixed bottom-5 left-1/2 transform -translate-x-1/2 z-50 bg-gray-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg"></div>
+
+        <!-- 1. 일간 뷰 (오늘 날짜 기준) -->
+        <section id="view-day" class="space-y-3">
+            <!-- 날짜 이동 컨트롤 -->
+            <div class="flex items-center justify-between bg-purple-50 border border-purple-200 rounded-2xl p-3">
+                <button onclick="changeSelectedDate(-1)" class="p-2 rounded-xl bg-white hover:bg-purple-100 text-gray-700 shadow-sm border border-purple-100 active:scale-95 transition" aria-label="이전 날짜">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+                </button>
+                <div class="text-center">
+                    <div class="flex items-center justify-center gap-2">
+                        <span id="day-week-badge" class="px-2 py-0.5 text-[11px] font-black bg-purple-600 text-white rounded-md">16주</span>
+                        <h2 id="day-title-date" class="text-lg sm:text-xl font-black text-gray-900">12.02. (수요일)</h2>
+                    </div>
+                    <p id="day-today-indicator" class="text-xs font-bold text-purple-700 mt-0.5">오늘 시간표</p>
+                </div>
+                <button onclick="changeSelectedDate(1)" class="p-2 rounded-xl bg-white hover:bg-purple-100 text-gray-700 shadow-sm border border-purple-100 active:scale-95 transition" aria-label="다음 날짜">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+                </button>
+            </div>
+
+            <!-- 📌 해당 주간 공지 및 특이사항 (일간 시간표 최상단 배치) -->
+            <div id="day-notice-box" class="rounded-xl bg-red-50/90 border border-red-200 p-3 shadow-xs">
+                <div class="flex items-center gap-1.5 mb-1">
+                    <span class="text-sm">📌</span>
+                    <span class="text-xs font-black text-red-900">해당 주간 공지 및 특이사항</span>
+                </div>
+                <div id="day-notice-content" class="text-xs font-bold text-red-800 space-y-1 leading-relaxed">
+                    <!-- JS 동적 렌더링 -->
+                </div>
+            </div>
+
+            <!-- 일간 시간표 테이블 -->
+            <div id="day-timetable-container" class="overflow-hidden rounded-xl border-2 border-black shadow-sm">
+                <!-- JS로 동적 렌더링 -->
+            </div>
+        </section>
+
+        <!-- 2. 주간 뷰 -->
+        <section id="view-week" class="hidden space-y-3">
+            <div class="flex items-center justify-between bg-gray-100 rounded-xl px-3 py-2 gap-2">
+                <button onclick="changeWeek(-7)" class="px-2.5 py-1.5 bg-white rounded-lg text-xs font-bold shadow-sm border border-gray-200 hover:bg-gray-50 active:scale-95 transition shrink-0">◀ 이전 주</button>
+                <div class="text-center">
+                    <span id="week-range-title" class="text-sm font-black text-gray-900">16주차 (11.30. ~ 12.04.)</span>
+                    <p id="week-guide-text" class="text-[11px] text-gray-500">오른쪽으로 밀어서 요일별 시간표를 확인하세요 👉</p>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                    <button id="btn-week-mode" onclick="toggleWeekLayoutMode()" class="px-2 py-1.5 bg-purple-100 text-purple-800 rounded-lg text-[11px] font-black border border-purple-200 hover:bg-purple-200 transition">
+                        표 전체보기
+                    </button>
+                    <button onclick="changeWeek(7)" class="px-2.5 py-1.5 bg-white rounded-lg text-xs font-bold shadow-sm border border-gray-200 hover:bg-gray-50 active:scale-95 transition">다음 주 ▶</button>
+                </div>
+            </div>
+
+            <!-- 📌 해당 주간 공지 및 특이사항 (주간 시간표 최상단 배치) -->
+            <div id="week-notice-box" class="rounded-xl bg-red-50/90 border border-red-200 p-3 shadow-xs">
+                <div class="flex items-center gap-1.5 mb-1">
+                    <span class="text-sm">📌</span>
+                    <span class="text-xs font-black text-red-900">해당 주간 공지 및 특이사항</span>
+                </div>
+                <div id="week-notice-content" class="text-xs font-bold text-red-800 space-y-1 leading-relaxed">
+                    <!-- JS 동적 렌더링 -->
+                </div>
+            </div>
+
+            <!-- 모바일(갤럭시 S25 울트라 세로) 전용: 손가락으로 오른쪽으로 밀어 넘기는 요일별 카드 뷰 -->
+            <div id="week-mobile-cards" class="mobile-week-snap">
+                <!-- JS로 동적 렌더링 -->
+            </div>
+
+            <!-- 가로 화면 / 전체 표 보기 전용: 스프레드시트 원본 테이블 -->
+            <div id="week-table-wrapper" class="hidden week-scroll-container rounded-xl border-2 border-black shadow-md bg-white">
+                <div id="week-timetable-container">
+                    <!-- JS로 동적 렌더링 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 월간 뷰 (작게 컴팩트하게 표시, 날짜 클릭 시 일간 뷰로 이동) -->
+        <section id="view-month" class="hidden space-y-3">
+            <div class="flex items-center justify-between bg-gray-100 rounded-xl px-4 py-2.5">
+                <button onclick="changeMonth(-1)" class="p-1.5 bg-white rounded-lg shadow-sm border border-gray-200 hover:bg-gray-50 font-bold text-xs">◀ 지난달</button>
+                <div class="text-center">
+                    <h2 id="month-title" class="text-base font-black text-gray-900">2026년 12월</h2>
+                    <p class="text-[11px] text-gray-500">날짜를 누르면 해당 일자 시간표로 이동합니다</p>
+                </div>
+                <button onclick="changeMonth(1)" class="p-1.5 bg-white rounded-lg shadow-sm border border-gray-200 hover:bg-gray-50 font-bold text-xs">다음달 ▶</button>
+            </div>
+
+            <!-- 컴팩트 미니 달력 그리드 -->
+            <div class="bg-white rounded-2xl border border-gray-300 overflow-hidden shadow-sm">
+                <div class="grid grid-cols-7 bg-gray-50 border-b border-gray-200 text-center py-2 text-xs font-black">
+                    <div class="text-red-500">일</div>
+                    <div class="text-gray-700">월</div>
+                    <div class="text-gray-700">화</div>
+                    <div class="text-gray-700">수</div>
+                    <div class="text-gray-700">목</div>
+                    <div class="text-gray-700">금</div>
+                    <div class="text-blue-500">토</div>
+                </div>
+                <div id="month-calendar-grid" class="grid grid-cols-7 divide-x divide-y divide-gray-200">
+                    <!-- JS로 미니 달력 렌더링 -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 스프레드시트 데이터 붙여넣기 모달 -->
+    <div id="import-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b pb-3">
+                <h3 class="text-base font-black text-gray-900">📋 구글 스프레드시트 데이터 업데이트</h3>
+                <button onclick="closeImportModal()" class="text-gray-400 hover:text-gray-700 font-bold text-lg">✕</button>
+            </div>
+            <div class="text-xs text-gray-600 space-y-1.5 bg-blue-50 p-3 rounded-xl border border-blue-100">
+                <p class="font-bold text-blue-900">사용 방법:</p>
+                <p>현재 <b>2026 2학기 전체 실제 시간표</b>가 기본 내장되어 있습니다. 추후 시간표가 변경된 주간만 시트에서 복사(<b>Ctrl+C</b>)해 붙여넣으시면 즉시 덮어쓰기 됩니다.</p>
+            </div>
+            <textarea id="paste-area" rows="7" placeholder="변경된 주간의 스프레드시트 내용을 붙여넣으세요..." class="w-full p-3 text-xs border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none font-mono"></textarea>
+            <div class="flex items-center justify-between pt-1">
+                <button onclick="resetToSampleData()" class="px-3 py-2 text-xs font-bold text-red-600 hover:bg-red-50 rounded-lg transition">
+                    2학기 원본 전체 데이터로 복원
+                </button>
+                <div class="flex gap-2">
+                    <button onclick="closeImportModal()" class="px-4 py-2 text-xs font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg">취소</button>
+                    <button onclick="parseAndSaveSheetData()" class="px-4 py-2 text-xs font-black text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm">적용하기</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. 2026 1학년 2학기 전체 실제 시간표 데이터 (08.17 개학주 ~ 2027.02 방학)
+        // =========================================================================
+        const DEFAULT_TODAY_STR = '2026-12-02'; // 오늘 날짜 기준 (2026년 12월 2일 수요일)
+
+        // 기본 요일별 표준 시수 템플릿
+        const BASE_WEEK_TEMPLATE = {
+            1: {
+                1: ["국어", "국어", "국어"],
+                2: ["창체", "수학", "수학"],
+                3: ["수학", "더공감:pink", "통합"],
+                4: ["통합", "더공감:pink", "창체"],
+                5: ["", "", ""],
+                6: ["", "", ""]
+            },
+            2: {
+                1: ["스포츠", "스포츠", "스포츠"],
+                2: ["스포츠", "스포츠", "스포츠"],
+                3: ["국어", "수학", "수학"],
+                4: ["수학", "국어", "통합"],
+                5: ["통합", "통합", "국어"],
+                6: ["", "", ""]
+            },
+            3: {
+                1: ["국어", "국어", "국어"],
+                2: ["무용", "수학", "국어"],
+                3: ["수학", "무용", "수학"],
+                4: ["통합", "통합", "무용"],
+                5: ["통합", "창체", "통합"],
+                6: ["", "", ""]
+            },
+            4: {
+                1: ["창체", "더공감:pink", "국어"],
+                2: ["국어", "더공감:pink", "수학"],
+                3: ["국어", "수학", "창체"],
+                4: ["통합", "통합", "통합"],
+                5: ["통합", "통합", "국어"],
+                6: ["", "", ""]
+            },
+            5: {
+                1: ["무용:pink", "공간AI:pink", "국어"],
+                2: ["공간AI:pink", "도서관:pink", "수학"],
+                3: ["도서관:pink", "통합", "공간AI"],
+                4: ["통합", "통합", "창체"],
+                5: ["", "", ""],
+                6: ["", "", ""]
+            }
+        };
+
+        // 주간 전체 공지사항 매핑 (주차 번호 기준)
+        const WEEKLY_SPECIAL_NOTICES = {
+            1: ["08.21.(금) 2학기 개학식 (시업식 및 급식 시작)", "교과서 배부 및 2학기 기초학력 진단 안내"],
+            2: ["08.24.(월)~08.28.(금) 2학기 상담주간 운영", "1인6악기(실로폰) 집중 수업 시작"],
+            3: ["09.02.(수) 1학년 수영 생존수영 교육 시작 (수영복/수모 지참)"],
+            4: ["09.09.(수) 생존수영 2회차 실시", "학부모 공개수업 주간 안내문 발송"],
+            5: ["09.16.(수) 생존수영 3회차 실시", "추석 연휴 안전교육 실시"],
+            6: ["09.21.(월)~09.23.(수) 추석 연휴 휴업일"],
+            7: ["09.28.(월) 전교생 합동 화재대피훈련", "09.29.(화) 1학년 학생 건강검진 실시"],
+            8: ["10.05.(월) 개천절 대체공휴일", "10.09.(금) 한글날 공휴일"],
+            9: ["10.14.(수) 찾아가는 학부모 컨설팅(찾학컨1) 운영"],
+            10: ["10.21.(수) 은행나무예술제 학년 리허설 진행"],
+            11: ["10.29.(목)~10.30.(금) 은행나무예술제 본공연 및 전시회"],
+            12: ["11.04.(수) 독서의 달 기념 도서관 활용 특별수업"],
+            13: ["11.11.(수) 농업인의 날 가래떡 데이 행사"],
+            14: ["11.19.(목) 대학수학능력시험일 10시 등교 / 1학년 알뜰장터", "11.20.(금) 1학년 가을 현장체험학습"],
+            15: ["11.24.(화) 찾아가는 다문화 진로체험 교실 운영"],
+            16: ["11.30.(월) 성적입력 연수 후 학년군별 협의회", "12.02.(수) 6교시 찾학컨2 운영", "12.03.(목) 부서별협의회 때 간식"],
+            17: ["12.09.(수) 무용 전담 16차시 수업 종료", "2학기 학교생활기록부 행동특성 및 종합의견 입력 주간"],
+            18: ["12.23.(수) 2026학년도 2학기 겨울방학식 (4교시 후 급식 및 하교)"],
+            19: ["겨울방학 기간 (방학 중 돌봄교실 운영)"],
+            20: ["겨울방학 기간 (새학년 교육과정 준비 기간)"]
+        };
+
+        function buildDefaultSemester2Data() {
+            const data = {};
+            const semStartMonday = new Date(2026, 7, 17); // 2026-08-17 (월) 1주차 시작
+            const dayNames = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+
+            for (let w = 0; w < 24; w++) {
+                const weekNum = w + 1;
+                for (let d = 0; d < 5; d++) {
+                    const cur = new Date(semStartMonday);
+                    cur.setDate(semStartMonday.getDate() + (w * 7) + d);
+                    const iso = formatDateStr(cur);
+                    const weekday = cur.getDay();
+
+                    // 방학 기간(12.24 이후) 처리
+                    if (iso > "2026-12-23") {
+                        data[iso] = {
+                            weekNum: weekNum,
+                            dayName: dayNames[weekday],
+                            notice: "겨울방학 기간",
+                            periods: {
+                                1: ["방학", "방학", "방학"],
+                                2: ["", "", ""],
+                                3: ["", "", ""],
+                                4: ["", "", ""],
+                                5: ["", "", ""],
+                                6: ["", "", ""]
+                            }
+                        };
+                    } else {
+                        // 무용 차수 자동 표기 (1주차~17주차)
+                        const periodsCopy = JSON.parse(JSON.stringify(BASE_WEEK_TEMPLATE[weekday]));
+                        if (weekNum <= 17) {
+                            if (weekday === 3) {
+                                periodsCopy[2][0] = `무용${Math.min(16, weekNum - 1)}`;
+                                periodsCopy[3][1] = `무용${Math.min(16, weekNum - 1)}`;
+                                periodsCopy[4][2] = `무용${Math.min(16, weekNum - 1)}`;
+                            }
+                            if (weekday === 5) {
+                                periodsCopy[1][0] = `무용${Math.min(16, weekNum)}:pink`;
+                            }
+                        }
+
+                        data[iso] = {
+                            weekNum: weekNum,
+                            dayName: dayNames[weekday],
+                            notice: "",
+                            periods: periodsCopy
+                        };
+                    }
+                }
+            }
+
+            // 주요 학사일정 및 실제 시간표 세부 오버라이드
+            // 1주 개학주 (08.17~08.20 방학, 08.21 개학식)
+            ["2026-08-17", "2026-08-18", "2026-08-19", "2026-08-20"].forEach(dt => {
+                if (data[dt]) {
+                    data[dt].notice = "여름방학 기간";
+                    data[dt].periods = { 1: ["방학", "방학", "방학"], 2: ["", "", ""], 3: ["", "", ""], 4: ["", "", ""], 5: ["", "", ""], 6: ["", "", ""] };
+                }
+            });
+            data["2026-08-21"].notice = "08.21.(금) 2학기 개학식 (시업식 및 급식 시작)";
+            data["2026-08-21"].periods = {
+                1: ["개학식:pink", "개학식:pink", "개학식:pink"],
+                2: ["창체", "창체", "창체"],
+                3: ["국어", "수학", "국어"],
+                4: ["통합", "통합", "창체"],
+                5: ["", "", ""],
+                6: ["", "", ""]
+            };
+
+            // 6주 추석 연휴 (09.21~09.23)
+            ["2026-09-21", "2026-09-22", "2026-09-23"].forEach(dt => {
+                if (data[dt]) {
+                    data[dt].notice = "추석 연휴 휴업일";
+                    data[dt].periods = { 1: ["휴업일", "휴업일", "휴업일"], 2: ["", "", ""], 3: ["", "", ""], 4: ["", "", ""], 5: ["", "", ""], 6: ["", "", ""] };
+                }
+            });
+
+            // 7주 화재대피훈련(09.28) & 건강검진(09.29)
+            data["2026-09-28"].notice = "09.28.(월) 전교생 합동 화재대피훈련";
+            data["2026-09-29"].notice = "09.29.(화) 1학년 학생 건강검진 실시";
+
+            // 8주 개천절 대체공휴일(10.05) & 한글날(10.09)
+            data["2026-10-05"].notice = "개천절 대체공휴일";
+            data["2026-10-05"].periods = { 1: ["공휴일", "공휴일", "공휴일"], 2: ["", "", ""], 3: ["", "", ""], 4: ["", "", ""], 5: ["", "", ""], 6: ["", "", ""] };
+            data["2026-10-09"].notice = "한글날 공휴일";
+            data["2026-10-09"].periods = { 1: ["공휴일", "공휴일", "공휴일"], 2: ["", "", ""], 3: ["", "", ""], 4: ["", "", ""], 5: ["", "", ""], 6: ["", "", ""] };
+
+            // 11주 은행나무예술제 (10.29~10.30)
+            data["2026-10-29"].notice = "10.29.(목) 은행나무예술제 전시 관람";
+            data["2026-10-30"].notice = "10.30.(금) 은행나무예술제 학예발표회";
+
+            // 14주 수능 10시 등교/알뜰장터(11.19) & 현장체험학습(11.20)
+            data["2026-11-19"].notice = "11.19.(목) 수능일 10시 등교 / 1학년 알뜰장터";
+            data["2026-11-20"].notice = "11.20.(금) 1학년 가을 현장체험학습";
+            data["2026-11-20"].periods = {
+                1: ["체험학습:pink", "체험학습:pink", "체험학습:pink"],
+                2: ["체험학습:pink", "체험학습:pink", "체험학습:pink"],
+                3: ["체험학습:pink", "체험학습:pink", "체험학습:pink"],
+                4: ["체험학습:pink", "체험학습:pink", "체험학습:pink"],
+                5: ["", "", ""],
+                6: ["", "", ""]
+            };
+
+            // 15주 다문화 진로체험 (11.24)
+            data["2026-11-24"].notice = "11.24.(화) 찾아가는 다문화 진로체험 교실";
+
+            // 16주 실제 시트 데이터 (11.30 ~ 12.04)
+            data["2026-11-30"] = {
+                weekNum: 16,
+                dayName: "월요일",
+                notice: "11.30.(월) 성적입력 연수 후 학년군별 협의회",
+                periods: {
+                    1: ["국어", "국어", "국어"],
+                    2: ["창체", "수학", "수학"],
+                    3: ["수학", "더공감:pink", "통합"],
+                    4: ["통합", "더공감:pink", "창체"],
+                    5: ["", "", ""],
+                    6: ["", "", ""]
+                }
+            };
+            data["2026-12-01"] = {
+                weekNum: 16,
+                dayName: "화요일",
+                notice: "",
+                periods: {
+                    1: ["스포츠", "스포츠", "스포츠"],
+                    2: ["스포츠", "스포츠", "스포츠"],
+                    3: ["국어", "수학", "수학"],
+                    4: ["수학", "국어", "통합"],
+                    5: ["통합", "통합", "국어"],
+                    6: ["", "", ""]
+                }
+            };
+            data["2026-12-02"] = {
+                weekNum: 16,
+                dayName: "수요일",
+                notice: "12.02.(수) 6교시 찾학컨2 운영",
+                periods: {
+                    1: ["국어", "국어", "국어"],
+                    2: ["무용15", "수학", "국어"],
+                    3: ["수학", "무용15", "수학"],
+                    4: ["통합", "통합", "무용15"],
+                    5: ["통합", "창체", "통합"],
+                    6: ["찾학컨2", "찾학컨2", "찾학컨2"]
+                },
+                mergedPeriods: { 6: "찾학컨2" }
+            };
+            data["2026-12-03"] = {
+                weekNum: 16,
+                dayName: "목요일",
+                notice: "12.03.(목) 부서별협의회 때 간식",
+                periods: {
+                    1: ["창체", "더공감:pink", "국어"],
+                    2: ["국어:blue", "더공감:pink", "수학"],
+                    3: ["국어", "수학:blue", "창체"],
+                    4: ["통합", "통합", "통합:blue"],
+                    5: ["통합", "통합:green", "국어"],
+                    6: ["", "", ""]
+                }
+            };
+            data["2026-12-04"] = {
+                weekNum: 16,
+                dayName: "금요일",
+                notice: "",
+                periods: {
+                    1: ["무용16:pink", "공간AI:pink", "국어"],
+                    2: ["공간AI:pink", "도서관:pink", "수학"],
+                    3: ["도서관:pink", "통합", "공간AI"],
+                    4: ["통합", "통합", "창체"],
+                    5: ["", "", ""],
+                    6: ["", "", ""]
+                }
+            };
+
+            // 17주 무용 16차시 종료 (12.09)
+            data["2026-12-09"].notice = "12.09.(수) 무용 전담 16차시 수업 종료";
+
+            // 18주 겨울방학식 (12.23)
+            data["2026-12-23"].notice = "12.23.(수) 2026학년도 겨울방학식 (4교시 후 급식 및 하교)";
+            data["2026-12-23"].periods = {
+                1: ["방학식:pink", "방학식:pink", "방학식:pink"],
+                2: ["창체", "창체", "창체"],
+                3: ["국어", "수학", "통합"],
+                4: ["통합", "통합", "창체"],
+                5: ["", "", ""],
+                6: ["", "", ""]
+            };
+
+            return data;
+        }
+
+        // 앱 상태 관리
+        let scheduleData = {};
+        let visibleClasses = { 1: true, 2: true, 3: true };
+        let currentTab = 'day';
+        let selectedDateStr = DEFAULT_TODAY_STR;
+        let currentMonthYear = { year: 2026, month: 12 };
+        let forceTableMode = false;
+
+        // =========================================================================
+        // 2. 초기화 및 로컬 스토리지 연동
+        // =========================================================================
+        function initApp() {
+            const saved = localStorage.getItem('grade1_2026_sem2_timetable_v3');
+            if (saved) {
+                try {
+                    scheduleData = JSON.parse(saved);
+                } catch (e) {
+                    scheduleData = buildDefaultSemester2Data();
+                }
+            } else {
+                scheduleData = buildDefaultSemester2Data();
+            }
+
+            const d = parseDateStr(selectedDateStr);
+            currentMonthYear = { year: d.getFullYear(), month: d.getMonth() + 1 };
+
+            window.addEventListener('resize', () => {
+                if (currentTab === 'week') renderWeekView();
+            });
+
+            renderAll();
+        }
+
+        // =========================================================================
+        // 3. 반 필터 토글 (1반, 2반, 3반 클릭 시 비활성화 -> 열 숨김)
+        // =========================================================================
+        function toggleClass(classNum) {
+            const activeCount = Object.values(visibleClasses).filter(Boolean).length;
+            if (visibleClasses[classNum] && activeCount <= 1) {
+                showToast("최소 1개 반은 표시되어야 합니다.");
+                return;
+            }
+            visibleClasses[classNum] = !visibleClasses[classNum];
+            updateClassButtonsUI();
+            renderDayView();
+            renderWeekView();
+        }
+
+        function updateClassButtonsUI() {
+            [1, 2, 3].forEach(c => {
+                const btn = document.getElementById(`btn-class-${c}`);
+                if (!btn) return;
+                if (visibleClasses[c]) {
+                    btn.classList.remove('opacity-40', 'grayscale', 'bg-gray-200', 'border-gray-300');
+                    btn.classList.add(`c${c}-header`, 'shadow-sm');
+                } else {
+                    btn.classList.remove(`c${c}-header`, 'shadow-sm');
+                    btn.classList.add('opacity-40', 'grayscale', 'bg-gray-200', 'border-gray-300');
+                }
+            });
+        }
+
+        // =========================================================================
+        // 4. 탭 전환 및 날짜 이동 제어
+        // =========================================================================
+        function switchTab(tab) {
+            currentTab = tab;
+            ['day', 'week', 'month'].forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                const view = document.getElementById(`view-${t}`);
+                if (t === tab) {
+                    btn.className = "flex-1 sm:w-20 py-1.5 px-3 rounded-lg text-xs font-black bg-white text-gray-900 shadow-sm transition";
+                    view.classList.remove('hidden');
+                } else {
+                    btn.className = "flex-1 sm:w-20 py-1.5 px-3 rounded-lg text-xs font-bold text-gray-500 hover:text-gray-800 transition";
+                    view.classList.add('hidden');
+                }
+            });
+
+            if (tab === 'day') renderDayView();
+            if (tab === 'week') renderWeekView();
+            if (tab === 'month') renderMonthView();
+        }
+
+        function goToToday() {
+            selectedDateStr = DEFAULT_TODAY_STR;
+            const d = parseDateStr(selectedDateStr);
+            currentMonthYear = { year: d.getFullYear(), month: d.getMonth() + 1 };
+            renderAll();
+            showToast("오늘(12월 2일 수요일) 시간표로 이동했습니다.");
+        }
+
+        function changeSelectedDate(offsetDays) {
+            const d = parseDateStr(selectedDateStr);
+            d.setDate(d.getDate() + offsetDays);
+            selectedDateStr = formatDateStr(d);
+            currentMonthYear = { year: d.getFullYear(), month: d.getMonth() + 1 };
+            renderDayView();
+        }
+
+        function changeWeek(offsetDays) {
+            const d = parseDateStr(selectedDateStr);
+            d.setDate(d.getDate() + offsetDays);
+            selectedDateStr = formatDateStr(d);
+            currentMonthYear = { year: d.getFullYear(), month: d.getMonth() + 1 };
+            renderWeekView();
+        }
+
+        function changeMonth(offsetMonths) {
+            let { year, month } = currentMonthYear;
+            month += offsetMonths;
+            if (month > 12) { month = 1; year++; }
+            if (month < 1) { month = 12; year--; }
+            currentMonthYear = { year, month };
+            renderMonthView();
+        }
+
+        function selectDateFromMonth(dateStr) {
+            selectedDateStr = dateStr;
+            switchTab('day');
+        }
+
+        // =========================================================================
+        // 5. 과목 셀 스타일 포맷터
+        // =========================================================================
+        function formatSubjectCell(rawText, classNum) {
+            if (!rawText || rawText.trim() === "") {
+                return { text: "", classList: "empty-slot" };
+            }
+
+            let text = rawText;
+            let extraClasses = [`c${classNum}-cell`];
+
+            if (text.includes(':pink')) {
+                text = text.replace(':pink', '');
+                extraClasses.push('subj-pink-bg');
+            }
+            if (text.includes(':blue')) {
+                text = text.replace(':blue', '');
+                extraClasses.push('subj-blue-text');
+            }
+            if (text.includes(':green')) {
+                text = text.replace(':green', '');
+                extraClasses.push('subj-green-text');
+            }
+
+            if (text.includes('스포츠')) extraClasses.push('subj-sports');
+            else if (text.includes('무용')) extraClasses.push('subj-dance');
+            else if (text.includes('공간AI')) extraClasses.push('subj-ai');
+            else if (text.includes('도서관')) extraClasses.push('subj-lib');
+            else if (text.includes('찾학컨')) extraClasses.push('subj-event');
+            else if (text.includes('실로폰') || text.includes('리허설')) extraClasses.push('subj-music');
+            else if (text.includes('수영')) extraClasses.push('subj-swim');
+            else extraClasses.push('font-bold', 'text-gray-900');
+
+            return { text, classList: extraClasses.join(' ') };
+        }
+
+        // =========================================================================
+        // 6. 해당 주간 공지 및 특이사항 추출 헬퍼 (일간 & 주간 상단 공용)
+        // =========================================================================
+        function getWeekNoticesList(weekDates, weekNum) {
+            const items = [];
+            // 1) 주간 대표 학사 공지사항
+            if (WEEKLY_SPECIAL_NOTICES[weekNum]) {
+                WEEKLY_SPECIAL_NOTICES[weekNum].forEach(msg => {
+                    if (!items.includes(msg)) items.push(msg);
+                });
+            }
+            // 2) 해당 주 월~금 각 날짜별 세부 비고/특이사항 합산
+            weekDates.forEach(dtStr => {
+                const dObj = scheduleData[dtStr];
+                if (dObj && dObj.notice && dObj.notice.trim() !== "") {
+                    if (!items.includes(dObj.notice)) {
+                        items.push(dObj.notice);
+                    }
+                }
+            });
+            return items;
+        }
+
+        // =========================================================================
+        // 7. 뷰 렌더링: 1) 일간 뷰 (상단에 📌 해당 주간 공지 및 특이사항 배치)
+        // =========================================================================
+        function renderDayView() {
+            const dObj = parseDateStr(selectedDateStr);
+            const dayNames = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+            const weekdayName = dayNames[dObj.getDay()];
+            const mStr = String(dObj.getMonth() + 1).padStart(2, '0');
+            const dStr = String(dObj.getDate()).padStart(2, '0');
+
+            const dayData = scheduleData[selectedDateStr];
+            const monday = getMondayOfWeek(dObj);
+            const weekDates = [];
+            for (let i = 0; i < 5; i++) {
+                const wd = new Date(monday);
+                wd.setDate(monday.getDate() + i);
+                weekDates.push(formatDateStr(wd));
+            }
+            const sampleDay = weekDates.map(dt => scheduleData[dt]).find(Boolean);
+            const weekNum = dayData ? dayData.weekNum : (sampleDay ? sampleDay.weekNum : '-');
+
+            document.getElementById('day-week-badge').textContent = `${weekNum}주`;
+            document.getElementById('day-title-date').textContent = `${mStr}.${dStr}. (${weekdayName})`;
+
+            const indicator = document.getElementById('day-today-indicator');
+            if (selectedDateStr === DEFAULT_TODAY_STR) {
+                indicator.textContent = "오늘 시간표";
+                indicator.className = "text-xs font-black text-purple-700 mt-0.5";
+            } else {
+                indicator.textContent = `${dObj.getFullYear()}년 2학기 일간 조회`;
+                indicator.className = "text-xs font-medium text-gray-500 mt-0.5";
+            }
+
+            // 상단 📌 해당 주간 공지 및 특이사항 렌더링
+            const weekNotices = getWeekNoticesList(weekDates, weekNum);
+            const dayNoticeContentEl = document.getElementById('day-notice-content');
+            if (weekNotices.length > 0) {
+                dayNoticeContentEl.innerHTML = weekNotices.map(msg => {
+                    const isTodayMsg = dayData && dayData.notice === msg;
+                    return `<p class="flex items-start gap-1.5 ${isTodayMsg ? 'bg-red-100/90 px-2 py-1 rounded-md text-red-950 font-black' : ''}">
+                        <span class="shrink-0">•</span>
+                        <span>${msg}${isTodayMsg ? ' <span class="text-[10px] bg-red-700 text-white px-1.5 py-0.5 rounded ml-1">당일</span>' : ''}</span>
+                    </p>`;
+                }).join('');
+            } else {
+                dayNoticeContentEl.innerHTML = `<p class="text-gray-500 font-medium">등록된 주간 공지 및 특이사항이 없습니다.</p>`;
+            }
+
+            const container = document.getElementById('day-timetable-container');
+            const activeClasses = [1, 2, 3].filter(c => visibleClasses[c]);
+
+            if (!dayData) {
+                const isWeekend = dObj.getDay() === 0 || dObj.getDay() === 6;
+                container.innerHTML = `
+                    <div class="bg-gray-50 p-8 text-center space-y-2">
+                        <p class="text-2xl">${isWeekend ? '🏡' : '📅'}</p>
+                        <p class="text-sm font-black text-gray-800">${isWeekend ? '주말(토·일)은 수업이 없습니다.' : '해당 날짜의 수업 데이터가 없습니다.'}</p>
+                        <p class="text-xs text-gray-500">상단 [주간] 또는 [월간] 탭에서 수업일을 선택해 보세요.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let tableHtml = `<table class="w-full sheet-table text-center table-fixed">
+                <thead>
+                    <tr class="header-divider-bottom">
+                        <th class="w-14 py-2.5 bg-white text-xs font-black text-gray-800">${weekNum}주</th>`;
+
+            activeClasses.forEach(c => {
+                tableHtml += `<th class="py-2.5 c${c}-header text-sm font-black">${c}반</th>`;
+            });
+            tableHtml += `</tr></thead><tbody>`;
+
+            for (let p = 1; p <= 6; p++) {
+                tableHtml += `<tr>
+                    <td class="py-3 period-col text-sm font-black text-gray-900">${p}</td>`;
+
+                if (dayData.mergedPeriods && dayData.mergedPeriods[p]) {
+                    const styled = formatSubjectCell(dayData.mergedPeriods[p], 1);
+                    tableHtml += `<td colspan="${activeClasses.length}" class="py-3 text-base empty-slot">
+                        <span class="${styled.classList} bg-transparent px-2 py-0.5 rounded">${styled.text}</span>
+                    </td>`;
+                } else {
+                    const rowSubjects = dayData.periods[p] || ["", "", ""];
+                    activeClasses.forEach(c => {
+                        const subjRaw = rowSubjects[c - 1] || "";
+                        const styled = formatSubjectCell(subjRaw, c);
+                        tableHtml += `<td class="py-3 text-base ${styled.classList}">${styled.text}</td>`;
+                    });
+                }
+                tableHtml += `</tr>`;
+            }
+
+            tableHtml += `</tbody></table>`;
+            container.innerHTML = tableHtml;
+        }
+
+        // =========================================================================
+        // 8. 뷰 렌더링: 2) 주간 뷰 (상단에 📌 해당 주간 공지 및 특이사항 배치)
+        // =========================================================================
+        function toggleWeekLayoutMode() {
+            forceTableMode = !forceTableMode;
+            renderWeekView();
+        }
+
+        function renderWeekView() {
+            const monday = getMondayOfWeek(parseDateStr(selectedDateStr));
+            const weekDates = [];
+            for (let i = 0; i < 5; i++) {
+                const d = new Date(monday);
+                d.setDate(monday.getDate() + i);
+                weekDates.push(formatDateStr(d));
+            }
+
+            const firstD = parseDateStr(weekDates[0]);
+            const lastD = parseDateStr(weekDates[4]);
+            const firstLabel = `${String(firstD.getMonth() + 1).padStart(2, '0')}.${String(firstD.getDate()).padStart(2, '0')}.`;
+            const lastLabel = `${String(lastD.getMonth() + 1).padStart(2, '0')}.${String(lastD.getDate()).padStart(2, '0')}.`;
+
+            const sampleDay = weekDates.map(dt => scheduleData[dt]).find(Boolean);
+            const weekNum = sampleDay ? sampleDay.weekNum : '?';
+            document.getElementById('week-range-title').textContent = `${weekNum}주차 (${firstLabel} ~ ${lastLabel})`;
+
+            // 주간 상단 📌 해당 주간 공지 및 특이사항 렌더링
+            const weekNotices = getWeekNoticesList(weekDates, weekNum);
+            const weekNoticeContentEl = document.getElementById('week-notice-content');
+            if (weekNotices.length > 0) {
+                weekNoticeContentEl.innerHTML = weekNotices.map(msg => `
+                    <p class="flex items-start gap-1.5">
+                        <span class="shrink-0">•</span>
+                        <span>${msg}</span>
+                    </p>
+                `).join('');
+            } else {
+                weekNoticeContentEl.innerHTML = `<p class="text-gray-500 font-medium">등록된 주간 공지 및 특이사항이 없습니다.</p>`;
+            }
+
+            const activeClasses = [1, 2, 3].filter(c => visibleClasses[c]);
+            const colsPerDay = activeClasses.length;
+            const dayNames = ['월요일', '화요일', '수요일', '목요일', '금요일'];
+
+            const isMobilePortrait = window.innerWidth < 640 && !forceTableMode;
+            const mobileCardsEl = document.getElementById('week-mobile-cards');
+            const tableWrapperEl = document.getElementById('week-table-wrapper');
+            const modeBtn = document.getElementById('btn-week-mode');
+            const guideText = document.getElementById('week-guide-text');
+
+            if (window.innerWidth < 640) {
+                modeBtn.classList.remove('hidden');
+                modeBtn.textContent = forceTableMode ? '카드 보기' : '표 전체보기';
+            } else {
+                modeBtn.classList.add('hidden');
+            }
+
+            if (isMobilePortrait) {
+                mobileCardsEl.classList.remove('hidden');
+                tableWrapperEl.classList.add('hidden');
+                guideText.textContent = '손가락으로 오른쪽으로 밀어 요일을 넘기세요 👉';
+
+                let cardsHtml = '';
+                weekDates.forEach((dtStr, idx) => {
+                    const dObj = parseDateStr(dtStr);
+                    const dText = `${String(dObj.getMonth() + 1).padStart(2, '0')}.${String(dObj.getDate()).padStart(2, '0')}.`;
+                    const isToday = dtStr === DEFAULT_TODAY_STR;
+                    const dayData = scheduleData[dtStr];
+
+                    cardsHtml += `
+                        <div id="week-card-${dtStr}" class="mobile-day-card rounded-2xl border-2 ${isToday ? 'border-purple-600 ring-2 ring-purple-200' : 'border-black'} bg-white overflow-hidden shadow-md">
+                            <div class="date-header py-2.5 px-3 text-center border-b-2 border-black">
+                                <div class="flex items-center justify-center gap-1.5">
+                                    <span class="text-base font-black text-gray-900">${dText} (${dayNames[idx]})</span>
+                                    ${isToday ? '<span class="px-1.5 py-0.5 text-[10px] font-black bg-purple-600 text-white rounded">오늘</span>' : ''}
+                                </div>
+                            </div>
+                            <table class="w-full sheet-table text-center table-fixed">
+                                <thead>
+                                    <tr class="header-divider-bottom">
+                                        <th class="w-12 py-2 bg-white text-xs font-black text-gray-800">${weekNum}주</th>
+                                        ${activeClasses.map(c => `<th class="py-2 c${c}-header text-sm font-black">${c}반</th>`).join('')}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                    `;
+
+                    for (let p = 1; p <= 6; p++) {
+                        cardsHtml += `<tr><td class="py-2.5 period-col text-xs font-black text-gray-900">${p}</td>`;
+                        if (dayData && dayData.mergedPeriods && dayData.mergedPeriods[p]) {
+                            const styled = formatSubjectCell(dayData.mergedPeriods[p], 1);
+                            cardsHtml += `<td colspan="${colsPerDay}" class="py-2.5 text-sm empty-slot">
+                                <span class="${styled.classList} bg-transparent">${styled.text}</span>
+                            </td>`;
+                        } else {
+                            const rowSubjects = (dayData && dayData.periods[p]) ? dayData.periods[p] : ["", "", ""];
+                            activeClasses.forEach(c => {
+                                const styled = formatSubjectCell(rowSubjects[c - 1] || "", c);
+                                cardsHtml += `<td class="py-2.5 text-sm ${styled.classList}">${styled.text}</td>`;
+                            });
+                        }
+                        cardsHtml += `</tr>`;
+                    }
+
+                    cardsHtml += `</tbody></table></div>`;
+                });
+
+                mobileCardsEl.innerHTML = cardsHtml;
+
+                setTimeout(() => {
+                    const targetCard = document.getElementById(`week-card-${selectedDateStr}`) || document.getElementById(`week-card-${DEFAULT_TODAY_STR}`);
+                    if (targetCard) {
+                        targetCard.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                    }
+                }, 50);
+
+            } else {
+                mobileCardsEl.classList.add('hidden');
+                tableWrapperEl.classList.remove('hidden');
+                guideText.textContent = '좌우로 스크롤하여 전체 주간표를 확인하세요 👉';
+
+                const minTableWidth = Math.max(680, colsPerDay * 5 * 56 + 44);
+
+                let html = `<table class="sheet-table text-center" style="min-width: ${minTableWidth}px; width: 100%;">
+                    <thead>
+                        <tr>
+                            <th rowspan="2" class="w-11 bg-white"></th>`;
+
+                weekDates.forEach((dtStr) => {
+                    const dObj = parseDateStr(dtStr);
+                    const dText = `${String(dObj.getMonth() + 1).padStart(2, '0')}.${String(dObj.getDate()).padStart(2, '0')}.`;
+                    const isToday = dtStr === DEFAULT_TODAY_STR;
+                    html += `<th colspan="${colsPerDay}" class="py-1.5 date-header text-sm font-black day-divider-left ${isToday ? 'ring-2 ring-inset ring-purple-600' : ''}">
+                        ${dText} ${isToday ? '<span class="text-[10px] text-purple-700 font-extrabold">(오늘)</span>' : ''}
+                    </th>`;
+                });
+
+                html += `</tr><tr>`;
+                weekDates.forEach((dtStr, idx) => {
+                    html += `<th colspan="${colsPerDay}" class="py-1 bg-white text-sm font-black day-divider-left">${dayNames[idx]}</th>`;
+                });
+
+                html += `</tr><tr class="header-divider-bottom">
+                            <th class="py-1.5 bg-white text-xs font-black text-gray-800">${weekNum}</th>`;
+
+                weekDates.forEach(() => {
+                    activeClasses.forEach((c, cIdx) => {
+                        const dividerClass = cIdx === 0 ? 'day-divider-left' : '';
+                        html += `<th class="py-1.5 c${c}-header text-xs font-black ${dividerClass}">${c}</th>`;
+                    });
+                });
+
+                html += `</tr></thead><tbody>`;
+
+                for (let p = 1; p <= 6; p++) {
+                    html += `<tr>
+                        <td class="py-2 period-col text-xs font-black text-gray-900">${p}</td>`;
+
+                    weekDates.forEach((dtStr) => {
+                        const dayData = scheduleData[dtStr];
+                        if (dayData && dayData.mergedPeriods && dayData.mergedPeriods[p]) {
+                            const styled = formatSubjectCell(dayData.mergedPeriods[p], 1);
+                            html += `<td colspan="${colsPerDay}" class="py-2 text-xs empty-slot day-divider-left">
+                                <span class="${styled.classList} bg-transparent">${styled.text}</span>
+                            </td>`;
+                        } else {
+                            const rowSubjects = (dayData && dayData.periods[p]) ? dayData.periods[p] : ["", "", ""];
+                            activeClasses.forEach((c, cIdx) => {
+                                const dividerClass = cIdx === 0 ? 'day-divider-left' : '';
+                                const subjRaw = rowSubjects[c - 1] || "";
+                                const styled = formatSubjectCell(subjRaw, c);
+                                html += `<td class="py-2 px-0.5 text-xs ${styled.classList} ${dividerClass} whitespace-nowrap">${styled.text}</td>`;
+                            });
+                        }
+                    });
+                    html += `</tr>`;
+                }
+
+                html += `</tbody></table>`;
+                document.getElementById('week-timetable-container').innerHTML = html;
+            }
+        }
+
+        // =========================================================================
+        // 9. 뷰 렌더링: 3) 월간 뷰 (작고 컴팩트하게 -> 클릭 시 해당 날짜 '일' 탭으로 이동)
+        // =========================================================================
+        function renderMonthView() {
+            const { year, month } = currentMonthYear;
+            document.getElementById('month-title').textContent = `${year}년 ${month}월`;
+
+            const firstDay = new Date(year, month - 1, 1);
+            const lastDay = new Date(year, month, 0);
+            const startWeekday = firstDay.getDay();
+            const totalDays = lastDay.getDate();
+
+            const grid = document.getElementById('month-calendar-grid');
+            let html = '';
+
+            for (let i = 0; i < startWeekday; i++) {
+                html += `<div class="h-14 sm:h-16 bg-gray-50/70"></div>`;
+            }
+
+            for (let day = 1; day <= totalDays; day++) {
+                const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const dObj = new Date(year, month - 1, day);
+                const weekday = dObj.getDay();
+                const isToday = dateStr === DEFAULT_TODAY_STR;
+                const isSelected = dateStr === selectedDateStr;
+                const dayData = scheduleData[dateStr];
+
+                let numColor = 'text-gray-800';
+                if (weekday === 0) numColor = 'text-red-500';
+                if (weekday === 6) numColor = 'text-blue-500';
+
+                let miniBadge = '';
+                if (dayData) {
+                    if (dayData.notice && dayData.notice.includes('방학')) {
+                        miniBadge = `<span class="block w-full truncate text-[9px] font-bold text-gray-500 bg-gray-200 rounded px-0.5 mt-0.5">방학</span>`;
+                    } else if (dayData.notice && dayData.notice.includes('공휴일')) {
+                        miniBadge = `<span class="block w-full truncate text-[9px] font-bold text-red-600 bg-red-100 rounded px-0.5 mt-0.5">공휴일</span>`;
+                    } else if (dayData.notice) {
+                        miniBadge = `<span class="block w-full truncate text-[9px] font-black text-red-700 bg-red-100 rounded px-0.5 mt-0.5">공지</span>`;
+                    } else if (dayData.mergedPeriods && Object.keys(dayData.mergedPeriods).length > 0) {
+                        const firstEvent = Object.values(dayData.mergedPeriods)[0];
+                        miniBadge = `<span class="block w-full truncate text-[9px] font-bold text-cyan-800 bg-cyan-100 rounded px-0.5 mt-0.5">${firstEvent}</span>`;
+                    } else {
+                        miniBadge = `<span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 mt-1"></span>`;
+                    }
+                }
+
+                html += `
+                    <button onclick="selectDateFromMonth('${dateStr}')"
+                        class="h-14 sm:h-16 p-1 flex flex-col items-center justify-start hover:bg-purple-50 active:bg-purple-100 transition relative ${isSelected ? 'bg-purple-50/80' : 'bg-white'}">
+                        <span class="w-6 h-6 flex items-center justify-center rounded-full text-xs font-black ${isToday ? 'bg-purple-600 text-white shadow-xs' : numColor}">
+                            ${day}
+                        </span>
+                        ${miniBadge}
+                    </button>
+                `;
+            }
+
+            const totalCells = startWeekday + totalDays;
+            const remainder = totalCells % 7;
+            if (remainder !== 0) {
+                for (let i = 0; i < 7 - remainder; i++) {
+                    html += `<div class="h-14 sm:h-16 bg-gray-50/70"></div>`;
+                }
+            }
+
+            grid.innerHTML = html;
+        }
+
+        function renderAll() {
+            updateClassButtonsUI();
+            renderDayView();
+            renderWeekView();
+            renderMonthView();
+        }
+
+        // =========================================================================
+        // 10. 구글 스프레드시트 복사-붙여넣기 파서 (TSV 형식 자동 인식)
+        // =========================================================================
+        function openImportModal() {
+            document.getElementById('import-modal').classList.remove('hidden');
+        }
+
+        function closeImportModal() {
+            document.getElementById('import-modal').classList.add('hidden');
+        }
+
+        function resetToSampleData() {
+            localStorage.removeItem('grade1_2026_sem2_timetable_v3');
+            scheduleData = buildDefaultSemester2Data();
+            selectedDateStr = DEFAULT_TODAY_STR;
+            renderAll();
+            closeImportModal();
+            showToast("2학기 전체 원본 시간표로 복원되었습니다.");
+        }
+
+        function parseAndSaveSheetData() {
+            const raw = document.getElementById('paste-area').value;
+            if (!raw || !raw.trim()) {
+                showToast("붙여넣은 데이터가 없습니다.");
+                return;
+            }
+
+            try {
+                const lines = raw.split(/\r?\n/).map(line => line.split('\t'));
+                let addedDays = 0;
+                const dateRegex = /^(\d{1,2})\.(\d{1,2})\.?$/;
+
+                for (let r = 0; r < lines.length; r++) {
+                    const row = lines[r];
+                    const foundDates = [];
+                    for (let c = 0; c < row.length; c++) {
+                        const cell = (row[c] || '').trim();
+                        const match = cell.match(dateRegex);
+                        if (match) {
+                            const month = parseInt(match[1], 10);
+                            const day = parseInt(match[2], 10);
+                            const year = month >= 8 ? 2026 : 2027;
+                            const iso = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                            foundDates.push({ col: c, iso, month, day });
+                        }
+                    }
+
+                    if (foundDates.length >= 1) {
+                        let weekNum = 1;
+                        if (lines[r + 2] && !isNaN(parseInt(lines[r + 2][0]))) {
+                            weekNum = parseInt(lines[r + 2][0], 10);
+                        }
+
+                        foundDates.forEach(item => {
+                            const dObj = parseDateStr(item.iso);
+                            const dayNames = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+                            const periods = { 1: ["", "", ""], 2: ["", "", ""], 3: ["", "", ""], 4: ["", "", ""], 5: ["", "", ""], 6: ["", "", ""] };
+
+                            for (let p = 1; p <= 6; p++) {
+                                const pRow = lines[r + 2 + p];
+                                if (pRow) {
+                                    periods[p] = [
+                                        (pRow[item.col] || '').trim(),
+                                        (pRow[item.col + 1] || '').trim(),
+                                        (pRow[item.col + 2] || '').trim()
+                                    ];
+                                }
+                            }
+
+                            let notice = '';
+                            const nRow = lines[r + 9];
+                            if (nRow) {
+                                notice = [nRow[item.col], nRow[item.col + 1], nRow[item.col + 2]]
+                                    .filter(Boolean)
+                                    .join(' ')
+                                    .trim();
+                            }
+
+                            scheduleData[item.iso] = {
+                                weekNum,
+                                dayName: dayNames[dObj.getDay()],
+                                notice,
+                                periods
+                            };
+                            addedDays++;
+                        });
+                    }
+                }
+
+                if (addedDays > 0) {
+                    localStorage.setItem('grade1_2026_sem2_timetable_v3', JSON.stringify(scheduleData));
+                    renderAll();
+                    closeImportModal();
+                    showToast(`총 ${addedDays}일 치 시간표가 성공적으로 업데이트되었습니다!`);
+                } else {
+                    showToast("날짜 형식(예: 11.30.)을 찾지 못했습니다. 날짜 행부터 드래그해서 복사해 주세요.");
+                }
+            } catch (err) {
+                showToast("데이터 분석 중 오류가 발생했습니다.");
+            }
+        }
+
+        // =========================================================================
+        // 11. 날짜 유틸리티 & Toast 알림
+        // =========================================================================
+        function parseDateStr(str) {
+            const [y, m, d] = str.split('-').map(Number);
+            return new Date(y, m - 1, d);
+        }
+
+        function formatDateStr(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function getMondayOfWeek(dateObj) {
+            const d = new Date(dateObj);
+            const day = d.getDay();
+            const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+            return new Date(d.setDate(diff));
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast-msg');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.classList.add('hidden');
+            }, 2600);
+        }
+
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
